@@ -1,6 +1,6 @@
 [project]
 name = "discord-profile-studio-addons"
-version = "0"
+version = "1.0.0"
 description = "Reviewed addons for Discord Profile Studio: programs, scripts and browser extensions that put more on a Discord profile."
 requires-python = ">=3.12"
 license = "MIT"
