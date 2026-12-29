@@ -1,0 +1,7 @@
+*.md
+dist
+.venv
+uv.lock
+addons/*/*.xpi
+# Signed as it is. Format it with the next version
+addons/now-playing/extension/youtube.js

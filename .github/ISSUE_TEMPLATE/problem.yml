@@ -1,0 +1,25 @@
+name: Problem with an addon
+description: An addon does not work, or does something that it should not
+labels: [bug]
+body:
+  - type: input
+    id: addon
+    attributes:
+      label: Addon and version
+      placeholder: Now Playing 1.1.1
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System, and the browser if the addon runs in one
+      placeholder: Windows 11, Firefox 146
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens
+      description: The steps, what the addon does, and what it should do. For a site that shows nothing, its address.
+    validations:
+      required: true

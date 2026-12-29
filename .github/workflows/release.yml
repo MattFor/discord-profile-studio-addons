@@ -1,0 +1,52 @@
+name: Release
+
+# A tag is the folder of an addon and its version: now-playing-v1.1.1
+on:
+  push:
+    tags: ['*-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Release
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Pack the addon of the tag
+        id: addon
+        run: |
+          name=${GITHUB_REF_NAME%-v*} version=${GITHUB_REF_NAME##*-v}
+          entry=addons/$name/addon.json
+          [ "$(jq -r .version "$entry")" = "$version" ] || { echo "::error file=$entry::the entry has another version than $GITHUB_REF_NAME"; exit 1; }
+          awk -v v="## [$version]" 'index($0, v) == 1 {p = 1; next} /^## \[/ || /^\[[^]]+\]:/ {p = 0} p' "addons/$name/CHANGELOG.md" > notes.md
+          grep -qvE '^(#|[[:space:]]*$)' notes.md || { echo "::error file=addons/$name/CHANGELOG.md::nothing under ## [$version]"; exit 1; }
+          python3 tools/pack.py packed
+          mv "packed/$name" dist
+          echo "title=$(jq -r '"\(.title) \(.version)"' dist/addon.json)" >> "$GITHUB_OUTPUT"
+          rm dist/addon.json
+          (cd dist && sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS" && mv "$RUNNER_TEMP/SHA256SUMS" .)
+
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*
+
+      - uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+        with:
+          name: ${{ steps.addon.outputs.title }}
+          body_path: notes.md
+          files: dist/*
+          fail_on_unmatched_files: true
