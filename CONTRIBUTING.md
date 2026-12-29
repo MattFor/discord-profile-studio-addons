@@ -6,12 +6,12 @@
 2. Fill in the [form](https://github.com/MattFor/discord-profile-studio-addons/issues/new?template=addon.yml) and attach
    the files. A new version goes through the same form.
 3. The code is read before anything is published. An addon that is verified and proven safe goes on
-   [the page](https://dps.mattfor.com/addons.html), with a copy of its files.
+   [the page](https://dps.mattfor.com/addons), with a copy of its files.
 
 An addon is refused if it reads tokens, cookies or browser profiles, loads code later, or hides what it sends. It asks
 only for the permissions that it uses.
 
-The [guide](https://dps.mattfor.com/programs.html) shows how a program talks to the studio.
+The [guide](https://dps.mattfor.com/programs) shows how a program talks to the studio.
 [Focus Timer](addons/focus-timer/focus-timer.py) is a whole addon in about 50 lines.
 
 ## Change an addon of this repository
@@ -42,6 +42,6 @@ npx prettier@3.9.6 --check .
 
 ## Versions
 
-Every addon has its own version, and no version of the studio waits for one. The tag `NAME-vVERSION` on `master` makes a
-[release](https://github.com/MattFor/discord-profile-studio-addons/releases) with the files, their checksums and the
-entry of the changelog.
+Repository [releases](https://github.com/MattFor/discord-profile-studio-addons/releases) use standard `vX.Y.Z` tags
+and bundle all addons with their checksums. Each addon keeps its own version in `addon.json` (and `manifest.json` for
+browser extensions) for the website and automatic updates.

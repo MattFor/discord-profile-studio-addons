@@ -5,16 +5,16 @@
 
 Reviewed addons for Discord Profile Studio: programs, scripts and browser extensions that put more on a Discord profile.
 
-![Four views in the dark theme: the page of the addons, the page of Now Playing, its popup on a music site, and Focus Timer printing one round after another](docs/images/showcase.gif)
+![Four views in the Discord Profile Studio dark theme: the addons store, live YouTube and YouTube Music presence cards, the Now Playing popup on YouTube, and Focus Timer printing rounds](docs/images/showcase.gif)
 
 ## Features
 
-- [Now Playing](https://dps.mattfor.com/addons/now-playing.html), a browser extension: the song or video of a tab, with
-  its cover and its time. It works only on the sites that are allowed.
-- [Focus Timer](https://dps.mattfor.com/addons/focus-timer.html), a script: each round of work and each break, with the
+- [Now Playing](https://dps.mattfor.com/addons/now-playing), a browser extension: the song or video of an allowed
+  tab, with full YouTube, YouTube Music, Shorts, live stream, chapter, playlist, browsing, Studio and privacy support.
+- [Focus Timer](https://dps.mattfor.com/addons/focus-timer), a script: each round of work and each break, with the
   time that is left.
-- Every addon has its own version and its own [releases](https://github.com/MattFor/discord-profile-studio-addons/releases).
-  Firefox installs a new version of the extension by itself.
+- Unified [releases](https://github.com/MattFor/discord-profile-studio-addons/releases) bundle every addon with
+  checksums, while Firefox installs newer versions of the extension automatically.
 - The code of every submission is read before the file goes online, and the page lists the SHA-256 of each file.
 
 ## Requirements
@@ -24,7 +24,7 @@ Reviewed addons for Discord Profile Studio: programs, scripts and browser extens
 
 ## Install
 
-Every addon has its files and its steps on the [page of the addons](https://dps.mattfor.com/addons.html). A script also
+Every addon has its files and its steps on the [page of the addons](https://dps.mattfor.com/addons). A script also
 runs from a clone:
 
 ```bash
@@ -40,7 +40,7 @@ dps browser install                                     # lets the browser exten
 python addons/focus-timer/focus-timer.py Focus 50 10    # 50 minutes of work, 10 of break
 ```
 
-The [guide](https://dps.mattfor.com/programs.html) shows how any other program can put something on the profile.
+The [guide](https://dps.mattfor.com/programs) shows how any other program can put something on the profile.
 
 ## Contributing
 

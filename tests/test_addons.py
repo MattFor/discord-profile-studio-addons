@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import subprocess
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -11,6 +12,7 @@ from zipfile import ZipFile
 
 import pytest
 from discord_profile_studio.browser import manifest as studio
+from discord_profile_studio.core.validation import validate_presence
 from discord_profile_studio.storage.serializers import presence_from_dict
 from typer.testing import CliRunner
 
@@ -246,3 +248,64 @@ def test_an_addon_with_its_source_here_is_not_replaced(store: ModuleType, tmp_pa
 
     assert CliRunner().invoke(store.app, ["add", str(file)], input=told).exit_code == 1
     assert (folder / "CHANGELOG.md").exists()
+
+
+def test_all_addon_files_have_unique_names(packed: Path) -> None:
+    seen: dict[str, str] = {}
+
+    for entry in ENTRIES:
+        name = entry.parent.name
+
+        for file in (packed / name).iterdir():
+            if file.name == "addon.json":
+                continue
+
+            assert file.name not in seen, f"{file.name} is in both {seen[file.name]} and {name}"
+            seen[file.name] = name
+
+
+def test_youtube_presences_pass_studio_validation() -> None:
+    script = """
+const fs = require('node:fs');
+const vm = require('node:vm');
+const code = fs.readFileSync('addons/now-playing/extension/describe.js', 'utf8');
+const ctx = vm.createContext({ URL });
+vm.runInContext(code, ctx);
+const base = {
+  kind: 'watch', host: 'www.youtube.com', videoId: 'abc123XYZ',
+  title: 'How Compilers Work', author: 'Low Level Lab', chapter: 'Register Allocation',
+  thumbnail: 'https://i.ytimg.com/vi/abc123XYZ/maxresdefault.jpg',
+  videoUrl: 'https://www.youtube.com/watch?v=abc123XYZ',
+  channelUrl: 'https://www.youtube.com/@lowlevellab',
+  channelAvatar: 'https://yt3.ggpht.com/avatar=s512',
+  currentTime: 65, duration: 600, playbackRate: 1.5,
+  playlistTitle: 'Compiler Series', playlistIndex: 3, playlistLength: 12,
+  playlistUrl: 'https://www.youtube.com/playlist?list=PL123', next: 'shuffle loop', views: '142K'
+};
+const run = (snap, opts = {}) => ctx.describeYouTube(snap, null, null, opts, 2000);
+const cases = [
+  run(base),
+  run({ ...base, kind: 'music', host: 'music.youtube.com', album: 'Side B', isMusic: true }),
+  run({ ...base, isLive: true, liveStart: 1500, duration: Infinity }),
+  run({ ...base, kind: 'short', videoUrl: 'https://www.youtube.com/shorts/abc123XYZ' }),
+  run({ ...base, paused: true }),
+  run({ ...base, isAd: true }),
+  run({ ...base, isUnlisted: true }),
+  run(base, { privacy: true }),
+  run({ ...base, title: '🎵'.repeat(200), author: 'X' }, { statusDisplay: 'details' }),
+  run({
+    kind: 'browse', host: 'www.youtube.com', details: 'Viewing channel', state: 'MattFor',
+    url: 'https://www.youtube.com/@mattfor', buttonLabel: 'View channel', browsingSince: 500
+  }),
+  run({
+    kind: 'studio', host: 'studio.youtube.com', details: 'Editing video',
+    state: 'Demo', browsingSince: 500
+  }),
+];
+process.stdout.write(JSON.stringify(cases.map((c) => c.presence)));
+"""
+    raw = subprocess.check_output(["node", "-e", script], cwd=ROOT, text=True)  # noqa: S603, S607
+
+    for item in json.loads(raw):
+        presence = presence_from_dict({**item, "client_id": "123456789012345678"})
+        assert validate_presence(presence) == {}, item

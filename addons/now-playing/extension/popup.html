@@ -7,15 +7,108 @@
     </head>
     <body>
         <form id="form">
-            <h1 id="site"></h1>
-            <label for="favourite">Show it with the look of</label>
-            <select id="favourite" required></select>
+            <header class="head">
+                <h1 id="site"></h1>
+                <span class="bar" aria-hidden="true"></span>
+            </header>
+            <label class="stack" for="favourite">
+                <span>Favourite</span>
+                <span class="field"><select id="favourite" required></select></span>
+            </label>
             <div class="buttons">
-                <button id="save" type="submit">Show this site</button>
+                <button id="save" class="primary" type="submit">Show this site</button>
                 <button id="stop" type="button" hidden>Stop</button>
             </div>
         </form>
+
+        <section id="youtube" class="panel" hidden>
+            <div id="video-row" class="video-row" hidden>
+                <div class="video-meta">
+                    <span class="label">Current video</span>
+                    <strong id="video-title"></strong>
+                </div>
+                <button id="toggle-video-privacy" type="button">Hide</button>
+            </div>
+
+            <div class="checks">
+                <label class="check"><input id="yt-privacy" type="checkbox" /><span>Privacy mode</span></label>
+                <label class="check"><input id="yt-hidePaused" type="checkbox" /><span>Hide paused</span></label>
+                <label class="check"><input id="yt-showBrowsing" type="checkbox" /><span>Show browsing</span></label>
+                <label class="check"><input id="yt-hideHome" type="checkbox" /><span>Hide Home</span></label>
+                <label class="check"><input id="yt-showSearch" type="checkbox" /><span>Show searches</span></label>
+                <label class="check"><input id="yt-showButtons" type="checkbox" /><span>Show buttons</span></label>
+                <label class="check"><input id="yt-showTimestamps" type="checkbox" /><span>Show timers</span></label>
+                <label class="check"><input id="yt-playerPrivacyButton" type="checkbox" /><span>Player eye button</span></label>
+            </div>
+
+            <div class="grid">
+                <label class="stack">
+                    <span>Activity</span>
+                    <span class="field">
+                        <select id="yt-activityType">
+                            <option value="auto">Auto (Music)</option>
+                            <option value="favourite">Favourite</option>
+                            <option value="watching">Watching</option>
+                            <option value="listening">Listening</option>
+                        </select>
+                    </span>
+                </label>
+                <label class="stack">
+                    <span>Large image</span>
+                    <span class="field">
+                        <select id="yt-largeImage">
+                            <option value="thumbnail">Thumbnail</option>
+                            <option value="channel">Channel</option>
+                            <option value="favourite">Favourite</option>
+                        </select>
+                    </span>
+                </label>
+                <label class="stack">
+                    <span>Small image</span>
+                    <span class="field">
+                        <select id="yt-smallImage">
+                            <option value="state">State icon</option>
+                            <option value="channel">Channel</option>
+                            <option value="favourite">Favourite</option>
+                        </select>
+                    </span>
+                </label>
+                <label class="stack">
+                    <span>Member list</span>
+                    <span class="field">
+                        <select id="yt-statusDisplay">
+                            <option value="favourite">Favourite</option>
+                            <option value="details">Title</option>
+                            <option value="state">Channel</option>
+                            <option value="name">App name</option>
+                        </select>
+                    </span>
+                </label>
+            </div>
+
+            <details class="more">
+                <summary>Custom text</summary>
+                <div class="more-body">
+                    <label class="stack">
+                        <span>Line 1</span>
+                        <span class="field"><input id="yt-detailsTemplate" type="text" placeholder="%title%" /></span>
+                    </label>
+                    <label class="stack">
+                        <span>Line 2</span>
+                        <span class="field"><input id="yt-stateTemplate" type="text" placeholder="%uploader% or {0}" /></span>
+                    </label>
+                    <label class="stack">
+                        <span>Image text</span>
+                        <span class="field"><input id="yt-imageTextTemplate" type="text" placeholder="%chapter%" /></span>
+                    </label>
+                    <p class="hint">%title% %uploader% %chapter% %playlistTitle% %playlistQueue% %album% %speed% %views% %likes%</p>
+                    <button id="yt-reset" type="button">Reset text</button>
+                </div>
+            </details>
+        </section>
+
         <p id="status" role="status"></p>
+        <script src="describe.js"></script>
         <script src="popup.js"></script>
     </body>
 </html>

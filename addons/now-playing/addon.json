@@ -1,9 +1,9 @@
 {
   "title": "Now Playing",
   "author": "MattFor",
-  "about": "Puts the song or video of a browser tab on the profile, with its cover and its time. It works on any site that plays something, and only on the sites that are allowed.",
+  "about": "Shows the song or video of an allowed browser tab on Discord, with full YouTube, YouTube Music, Shorts, live stream, chapter, playlist, Studio and privacy support.",
   "kind": "browser",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "licence": "MIT",
   "source": "https://github.com/MattFor/discord-profile-studio-addons/tree/master/addons/now-playing",
   "added": "2026-12-26",

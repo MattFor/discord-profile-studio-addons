@@ -2,14 +2,20 @@ const HOST = 'discord_profile_studio';
 // A seek, a short pause or the next page does not stop the studio
 const GRACE = 10_000;
 const RETRY = 15_000;
-const YOUTUBE = 'www.youtube.com';
+const YOUTUBE_HOSTS = new Set([
+    'www.youtube.com',
+    'youtube.com',
+    'm.youtube.com',
+    'music.youtube.com',
+    'studio.youtube.com'
+]);
 
 // The browser ends this script while the studio is stopped, so the variables hold nothing that must last
 // Site -> the favourite that gives its presence the look, for the sites the browser lets us read
 let sites = {};
 let host = null;
 let timer = null;
-// Port of a page -> what it plays; the page that started last is shown
+// Port of a page -> { presence, priority }; higher priority wins, then the page updated last
 const pages = new Map();
 
 const origin = (site) => `https://${site}/*`;
@@ -50,7 +56,21 @@ function start() {
     return started;
 }
 
-const shown = () => [...pages].findLast(([page]) => siteOf(page) in sites) ?? [];
+function shown() {
+    let picked = [];
+
+    for (const [page, entry] of pages) {
+        if (!(siteOf(page) in sites)) {
+            continue;
+        }
+
+        if (!picked.length || entry.priority >= picked[2]) {
+            picked = [page, entry.presence, entry.priority];
+        }
+    }
+
+    return picked;
+}
 
 function show() {
     clearTimeout(timer);
@@ -68,11 +88,15 @@ function show() {
 }
 
 chrome.runtime.onConnect.addListener((port) => {
-    port.onMessage.addListener((presence) => {
-        if (presence) {
-            pages.set(port, presence);
-        } else {
-            pages.delete(port);
+    port.onMessage.addListener((message) => {
+        pages.delete(port);
+
+        if (message && typeof message === 'object' && 'presence' in message) {
+            if (message.presence) {
+                pages.set(port, { presence: message.presence, priority: message.priority ?? 2 });
+            }
+        } else if (message) {
+            pages.set(port, { presence: message, priority: 2 });
         }
 
         show();
@@ -94,9 +118,12 @@ async function sync() {
     }
 
     const matches = Object.keys(allowed).map(origin);
+    const youtubeMatches = Object.keys(allowed)
+        .filter((site) => YOUTUBE_HOSTS.has(site))
+        .map(origin);
     const scripts = [
         { id: 'player', matches, js: ['describe.js', 'player.js'], world: 'ISOLATED' },
-        { id: 'youtube', matches: matches.filter((m) => m === origin(YOUTUBE)), js: ['youtube.js'], world: 'MAIN' }
+        { id: 'youtube', matches: youtubeMatches, js: ['youtube.js'], world: 'MAIN' }
     ].filter((script) => script.matches.length);
     await chrome.scripting.unregisterContentScripts();
 
@@ -126,12 +153,16 @@ let syncing = Promise.resolve();
 const resync = () => {
     syncing = syncing.then(sync, sync);
 };
-const changed = () => {
+const changed = (changes) => {
+    if (changes && !changes.sites) {
+        return;
+    }
+
     chrome.storage.session.clear();
     resync();
 };
 
 chrome.storage.local.onChanged.addListener(changed);
-chrome.permissions.onAdded.addListener(changed);
-chrome.permissions.onRemoved.addListener(changed);
+chrome.permissions.onAdded.addListener(() => changed());
+chrome.permissions.onRemoved.addListener(() => changed());
 resync();

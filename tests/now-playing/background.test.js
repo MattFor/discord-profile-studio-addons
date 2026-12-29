@@ -216,3 +216,34 @@ test('a problem outlasts the end of the script, but not a change of the sites', 
     await studio.revoke('other.example');
     assert.equal(studio.problem('music.example'), undefined);
 });
+
+test('all YouTube hosts get youtube.js in MAIN world', async () => {
+    const studio = await browserWith({
+        'music.youtube.com': 'Listening',
+        'studio.youtube.com': 'Working',
+        'm.youtube.com': 'Watching'
+    });
+    const [, youtube] = studio.pages.registered;
+
+    assert.deepEqual(
+        [...youtube.matches],
+        ['https://music.youtube.com/*', 'https://studio.youtube.com/*', 'https://m.youtube.com/*']
+    );
+});
+
+test('an actively playing tab is not overwritten by a browsing or paused tab', async () => {
+    const studio = await browserWith({ 'www.youtube.com': 'Watching' });
+    const playing = studio.open('https://www.youtube.com/watch?v=1');
+    const browsing = studio.open('https://www.youtube.com/');
+
+    playing.onMessage.fire({ details: 'Concert' });
+    browsing.onMessage.fire({ presence: { details: 'Browsing YouTube Home' }, priority: 0 });
+
+    assert.equal(studio.hosts[0].sent.at(-1).presence.details, 'Concert');
+
+    playing.onMessage.fire({ presence: { details: 'Concert' }, priority: 1 });
+    assert.equal(studio.hosts[0].sent.at(-1).presence.details, 'Concert');
+
+    playing.onMessage.fire(null);
+    assert.equal(studio.hosts[0].sent.at(-1).presence.details, 'Browsing YouTube Home');
+});

@@ -91,3 +91,54 @@ test('a page of a removed extension stops looking', () => {
 
     assert.equal(page.tick, null);
 });
+
+test('a YouTube tab sends structured YouTube presence and lower priority when paused or browsing', () => {
+    const ports = [];
+    const media = { paused: true, ended: false, readyState: 4, currentTime: 42, duration: 200, playbackRate: 1 };
+    const page = {
+        location: { hostname: 'www.youtube.com' },
+        navigator: {},
+        document: {
+            title: 'Demo - YouTube',
+            querySelector: (css) => (css.includes('video') ? media : null),
+            querySelectorAll: () => [media],
+            documentElement: {
+                dataset: {
+                    dpsYoutube: JSON.stringify({
+                        kind: 'watch',
+                        host: 'www.youtube.com',
+                        videoId: 'v1',
+                        title: 'Demo',
+                        author: 'Channel',
+                        videoUrl: 'https://www.youtube.com/watch?v=v1',
+                        channelUrl: 'https://www.youtube.com/@channel',
+                        paused: true,
+                        currentTime: 42,
+                        duration: 200
+                    })
+                }
+            }
+        },
+        setInterval: (tick) => (page.tick = tick) && 1,
+        clearInterval: () => (page.tick = null),
+        addEventListener: (name, listener) => (page[name] = listener),
+        chrome: {
+            runtime: {
+                connect: () => {
+                    const port = { sent: [], open: true };
+                    port.postMessage = (message) => port.sent.push(message);
+                    port.disconnect = () => (port.open = false);
+                    port.onDisconnect = { addListener: (listener) => (port.drop = listener) };
+                    ports.push(port);
+                    return port;
+                }
+            }
+        }
+    };
+    page.window = page;
+    vm.createContext(page);
+    code.forEach((script) => vm.runInContext(script, page));
+
+    assert.equal(ports[0].sent[0].priority, 1);
+    assert.equal(ports[0].sent[0].presence.small_image.text, 'Paused at 0:42');
+});
