@@ -4,7 +4,12 @@ var MAX_TEXT = 128;
 var MIN_TEXT = 2;
 var MAX_URL = 256;
 // What plays next, the most exact first: the small picture shows the first one, its text all of them
-var NEXT = { 'loop-one': 'Looping this video', shuffle: 'Playlist shuffled', loop: 'Looping the playlist' };
+var NEXT = {
+    'loop-one': ['loop-one', 'Looping this video'],
+    'loop-video': ['loop', 'Looping this video'],
+    shuffle: ['shuffle', 'Playlist shuffled'],
+    loop: ['loop', 'Looping the playlist']
+};
 
 function clip(text) {
     const kept = [...(text ?? '').trim()].slice(0, MAX_TEXT).join('').trim();
@@ -32,8 +37,8 @@ function describe(media, metadata, title, now, next = '') {
 
     if (modes.length) {
         presence.small_image = {
-            key: `https://dps.mattfor.com/images/${modes[0]}.png`,
-            text: modes.map((name) => NEXT[name]).join(', ')
+            key: `https://dps.mattfor.com/images/${NEXT[modes[0]][0]}.png`,
+            text: modes.map((name) => NEXT[name][1]).join(', ')
         };
     }
 

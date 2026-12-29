@@ -3,7 +3,7 @@
   "author": "MattFor",
   "about": "Puts the song or video of a browser tab on the profile, with its cover and its time. It works on any site that plays something, and only on the sites that are allowed.",
   "kind": "browser",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "licence": "MIT",
   "source": "https://github.com/MattFor/discord-profile-studio-addons/tree/master/addons/now-playing",
   "added": "2026-12-26",

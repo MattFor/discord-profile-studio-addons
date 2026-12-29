@@ -37,8 +37,11 @@ test('each state of the two buttons has its name', () => {
     assert.equal(nextOn({ loop: 'LOOP', toggles: [['LIKE', true]] }), '');
 });
 
-test('a video without a playlist can loop, a short always does', () => {
-    assert.equal(nextOn({ video: { loop: true }, playlist: false }), 'loop-one');
+test('a video without a loopable playlist uses plain loop, a short always loops silently', () => {
+    assert.equal(nextOn({ video: { loop: true }, playlist: false }), 'loop-video');
+    // A YouTube Mix has a playlist panel but no playlist loop button
+    assert.equal(nextOn({ video: { loop: true }, playlist: true }), 'loop-video');
+    assert.equal(nextOn({ loop: 'LOOP', video: { loop: true } }), 'loop-one');
     assert.equal(nextOn({ video: { loop: true }, playlist: false, pathname: '/shorts/1' }), '');
     assert.equal(nextOn({ video: null, playlist: false }), '');
 });

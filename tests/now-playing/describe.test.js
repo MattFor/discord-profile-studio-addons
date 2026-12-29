@@ -60,7 +60,14 @@ test('the small picture is the most exact word on what plays next', () => {
         key: 'https://dps.mattfor.com/images/shuffle.png',
         text: 'Playlist shuffled, Looping the playlist'
     });
-    assert.equal(small('loop-one').text, 'Looping this video');
+    assert.deepEqual(small('loop-one'), {
+        key: 'https://dps.mattfor.com/images/loop-one.png',
+        text: 'Looping this video'
+    });
+    assert.deepEqual(small('loop-video'), {
+        key: 'https://dps.mattfor.com/images/loop.png',
+        text: 'Looping this video'
+    });
     // The favourite keeps its own, also when a page writes words of its own
     assert.deepEqual([small(''), small(undefined), small('constructor x')], [undefined, undefined, undefined]);
 });
