@@ -54,4 +54,4 @@ Anyone can [submit an addon](https://github.com/MattFor/discord-profile-studio-a
 ## License
 
 MIT, see [LICENSE](LICENSE). By [MattFor](https://github.com/MattFor). An addon by someone else has the licence that its
-page names. Discord is a trademark of Discord Inc. This project is not affiliated with Discord.
+page names. Discord is a trademark of [Discord Inc.](https://discord.com) This project is not affiliated with Discord.
